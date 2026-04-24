@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Externiq | Art of Getting Internships</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- ✅ SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- ✅ RAZORPAY -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { background-color: #000; color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        
+        .page { display: none; min-height: 100vh; }
+        .page.active { display: block; }
+
+        #hero-bg {
+            background-image: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,1)), url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .course-card { transition: all 0.3s ease; border: 1px solid #222; cursor: pointer; }
+        .course-card:hover { border-color: #2563eb; background: rgba(37, 99, 235, 0.05); transform: translateY(-2px); }
+        
+        .large-title { font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 0.95; font-weight: 900; letter-spacing: -0.04em; }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: #18181b; border: 1px solid #27272a; color: white;
+            padding: 12px 24px; border-radius: 100px; font-size: 13px; font-weight: 600;
+            z-index: 9999; opacity: 0; transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; }
+        .toast.success { border-color: #2563eb; color: #60a5fa; }
+        .toast.error { border-color: #dc2626; color: #f87171; }
+
+        .spinner {
+            width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .unlocked-badge { background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.4); }
+    </style>
+</head>
+<body>
+
+<!-- ========== TOAST NOTIFICATION ========== -->
+<div id="toast" class="toast"></div>
+
+<!-- ========== LANDING PAGE ========== -->
+<div id="landing-page" class="page active">
+    <section id="hero-bg" class="min-h-screen flex flex-col">
+        <nav class="flex items-center justify-between px-6 md:px-12 py-8 relative z-10">
+            <div class="text-2xl font-black tracking-tighter">EXTERNIQ</div>
+            <div class="flex items-center gap-4">
+                <div id="nav-user" class="hidden items-center gap-3">
+                    <img id="nav-avatar" src="" class="w-8 h-8 rounded-full" alt="avatar">
+                    <span id="nav-name" class="text-sm font-bold text-zinc-300"></span>
+                    <button onclick="handleSignOut()" class="text-xs text-zinc-500 hover:text-white transition">Sign out</button>
+                </div>
+                <button id="nav-login-btn" onclick="openLogin()" class="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-full text-sm font-bold transition shadow-lg shadow-blue-600/20">Get Started</button>
+            </div>
+        </nav>
+
+        <div class="flex-1 flex flex-col justify-center px-6 md:px-12 relative z-10 pb-20">
+            <p class="text-blue-500 font-bold tracking-[0.3em] text-xs mb-4 uppercase">Externiq: The Fast Track</p>
+            <h1 class="large-title uppercase mb-8">LAND INTERNSHIP <br> IN 30 DAYS.</h1>
+            
+            <button onclick="showPage('course-page')" class="w-fit group bg-white text-black pl-8 pr-2 py-2 rounded-full font-black flex items-center gap-6 hover:bg-blue-600 hover:text-white transition-all">
+                ART OF COLD REACHOUT
+                <div class="bg-blue-600 p-3 rounded-full group-hover:bg-white transition-all">
+                    <i data-lucide="arrow-right" class="w-5 h-5 text-white group-hover:text-blue-600"></i>
+                </div>
+            </button>
+        </div>
+    </section>
+
+    <section class="py-24 px-6 md:px-12 bg-zinc-950">
+        <h2 class="text-center text-4xl font-black uppercase mb-4 italic tracking-tighter">Digital <span class="text-blue-600">Products</span></h2>
+        <div class="flex flex-wrap justify-center gap-8 max-w-5xl mx-auto mt-16">
+            <div class="glass p-8 rounded-[40px] w-full md:w-[400px]">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-2xl font-black uppercase">Resume Writing</h3>
+                    <span class="text-2xl font-black text-blue-500">₹999</span>
+                </div>
+                <p class="text-zinc-400 text-sm mb-8 leading-relaxed">Tired of cookie-cutter resumes? Our service crafts personalized, ATS-friendly resumes that showcase your unique strengths.</p>
+                <button onclick="handleProductPurchase('resume', 999)" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition">Buy Now</button>
+            </div>
+            <div class="glass p-8 rounded-[40px] w-full md:w-[400px]">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="text-2xl font-black uppercase">Mailing Templates</h3>
+                    <span class="text-2xl font-black text-blue-500">₹99</span>
+                </div>
+                <p class="text-zinc-400 text-sm mb-8 leading-relaxed">Get our battle-tested cold mailing and follow-up templates engineered to grab attention and land opportunities.</p>
+                <button onclick="handleProductPurchase('templates', 99)" class="w-full bg-blue-600 py-4 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition">Buy Now</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 px-6 border-t border-zinc-900 text-center bg-black">
+        <p class="text-[10px] text-zinc-800 tracking-[0.5em] font-black uppercase">© 2026 EXTERNIQ | UNLOCK OPPORTUNITIES</p>
+    </footer>
+</div>
+
+<!-- ========== COURSE PAGE ========== -->
+<div id="course-page" class="page">
+    <nav class="flex items-center justify-between px-6 py-4 border-b border-zinc-800 bg-black sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <button onclick="showPage('landing-page')" class="text-zinc-400 hover:text-white"><i data-lucide="arrow-left"></i></button>
+            <span class="text-xl font-black tracking-tighter">EXTERNIQ</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="italic font-bold text-blue-500 hidden md:block">Art of Getting Internships</div>
+            <div id="course-user-info" class="hidden items-center gap-2">
+                <img id="course-avatar" src="" class="w-7 h-7 rounded-full" alt="">
+                <button onclick="handleSignOut()" class="text-xs text-zinc-500 hover:text-white">Sign out</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto px-6 py-12">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-12">
+            <div>
+                <h2 class="text-4xl font-black uppercase mb-2">The Curriculum</h2>
+                <p class="text-zinc-500">8 Video Lectures • 2 Deep-Dive Modules</p>
+            </div>
+            <div id="purchase-box" class="bg-zinc-900 border border-zinc-800 p-6 rounded-3xl flex items-center gap-6">
+                <div>
+                    <p class="text-xs font-bold text-zinc-500 uppercase">One-time access</p>
+                    <p class="text-2xl font-black text-white">₹299</p>
+                </div>
+                <button onclick="handleCoursePurchase()" class="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-2xl font-bold transition">Unlock Now</button>
+            </div>
+            <div id="unlocked-box" class="hidden unlocked-badge p-6 rounded-3xl flex items-center gap-3">
+                <i data-lucide="check-circle" class="text-blue-400 w-6 h-6"></i>
+                <div>
+                    <p class="text-xs font-bold text-zinc-400 uppercase">Full Access</p>
+                    <p class="text-sm font-black text-blue-400">Course Unlocked ✓</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LECTURES GRID -->
+        <div class="grid md:grid-cols-2 gap-4 mb-20" id="lectures-grid">
+            <!-- Lecture 1 - FREE PREVIEW -->
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(1, 'The Outreach Mindset', true)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-blue-600/20 rounded-lg flex items-center justify-center"><i data-lucide="play" class="w-5 h-5 text-blue-400"></i></div>
+                    <div>
+                        <p class="text-sm font-bold uppercase">Lecture 1: The Outreach Mindset</p>
+                        <p class="text-xs text-zinc-500">12:05</p>
+                    </div>
+                </div>
+                <span class="text-[10px] bg-blue-600/20 px-2 py-1 rounded text-blue-400 font-bold">FREE</span>
+            </div>
+
+            <!-- Lectures 2–8 - LOCKED -->
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(2, 'Profile SEO Hacks', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-2"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 2: Profile SEO Hacks</p><p class="text-xs text-zinc-500">18:40</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-2">LOCKED</span>
+            </div>
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(3, 'Cold Email Formula', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-3"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 3: Cold Email Formula</p><p class="text-xs text-zinc-500">22:15</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-3">LOCKED</span>
+            </div>
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(4, 'LinkedIn DM Strategy', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-4"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 4: LinkedIn DM Strategy</p><p class="text-xs text-zinc-500">16:30</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-4">LOCKED</span>
+            </div>
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(5, 'Resume That Gets Replies', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-5"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 5: Resume That Gets Replies</p><p class="text-xs text-zinc-500">19:55</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-5">LOCKED</span>
+            </div>
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(6, 'Follow-Up Mastery', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-6"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 6: Follow-Up Mastery</p><p class="text-xs text-zinc-500">14:20</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-6">LOCKED</span>
+            </div>
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(7, 'Interview Cracking 101', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-7"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 7: Interview Cracking 101</p><p class="text-xs text-zinc-500">25:10</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-7">LOCKED</span>
+            </div>
+            <div class="course-card bg-zinc-900/50 p-5 rounded-2xl flex items-center justify-between" onclick="openLecture(8, 'Build Your Opportunity Pipeline', false)">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center" id="icon-8"><i data-lucide="lock" class="w-5 h-5 text-zinc-600"></i></div>
+                    <div><p class="text-sm font-bold uppercase">Lecture 8: Build Your Pipeline</p><p class="text-xs text-zinc-500">28:45</p></div>
+                </div>
+                <span class="text-[10px] bg-zinc-800 px-2 py-1 rounded text-zinc-500 font-bold" id="badge-8">LOCKED</span>
+            </div>
+        </div>
+
+        <div class="border-t border-zinc-900 pt-16 space-y-8">
+            <div>
+                <h4 class="text-blue-500 font-black uppercase text-xs tracking-widest mb-3">Terms & Privacy</h4>
+                <p class="text-zinc-500 text-sm leading-relaxed max-w-3xl">Externiq provides tools and services conditioned on your acceptance of our terms. We collect minimal data like email for access and use secure, encrypted PCI-compliant processors for payments. We do not store your card details on our servers.</p>
+            </div>
+            <div>
+                <h4 class="text-blue-500 font-black uppercase text-xs tracking-widest mb-3">Refund & Cancellations</h4>
+                <p class="text-zinc-500 text-sm leading-relaxed max-w-3xl">All educational courses and digital products are non-refundable once purchased. Session rescheduling requires a 24-hour notice via email. All final decisions regarding refunds or service modifications remain at the sole discretion of Externiq management.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== LOGIN MODAL ========== -->
+<div id="loginModal" class="fixed inset-0 bg-black/95 backdrop-blur-md flex items-center justify-center z-[200] hidden p-4">
+    <div class="glass p-10 rounded-[40px] max-w-sm w-full text-center relative border-white/10 shadow-2xl">
+        <button onclick="closeModal('loginModal')" class="absolute top-6 right-6 text-zinc-500 hover:text-white"><i data-lucide="x"></i></button>
+        <div class="text-3xl font-black tracking-tighter mb-8">EXTERNIQ</div>
+        <p class="text-zinc-400 text-sm mb-8 italic">"We promise, logging in won't unlock a flood of emails or your ex's texts. Just your resources anytime you want!"</p>
+        <button id="google-btn" onclick="handleGoogleSignIn()" class="w-full bg-white text-black py-4 rounded-2xl font-bold flex items-center justify-center gap-4 hover:bg-zinc-200 transition">
+            <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" class="w-5 h-5" alt="Google">
+            Sign in with Google
+        </button>
+        <p id="login-error" class="text-red-400 text-xs mt-4 hidden"></p>
+    </div>
+</div>
+
+<!-- ========== LECTURE MODAL ========== -->
+<div id="lectureModal" class="fixed inset-0 bg-black/98 backdrop-blur-md flex items-center justify-center z-[200] hidden p-4">
+    <div class="glass p-8 rounded-[40px] max-w-lg w-full text-center relative border-white/10">
+        <button onclick="closeModal('lectureModal')" class="absolute top-6 right-6 text-zinc-500 hover:text-white"><i data-lucide="x"></i></button>
+        <div id="lecture-content">
+            <div class="w-16 h-16 bg-blue-600/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="play-circle" class="text-blue-500 w-8 h-8"></i>
+            </div>
+            <h3 id="lecture-title" class="text-2xl font-black mb-2 uppercase italic"></h3>
+            <p id="lecture-body" class="text-zinc-400 text-sm mb-8"></p>
+            <div id="lecture-action"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== WHATSAPP BUTTON ========== -->
+<a href="https://wa.me/91XXXXXXXXXX" class="fixed bottom-8 right-8 bg-[#25D366] p-4 rounded-full shadow-2xl hover:scale-110 transition-transform z-[100]">
+    <i data-lucide="message-circle" fill="white" class="text-white"></i>
+</a>
+
+<script>
+lucide.createIcons();
+
+// ============================================================
+// 🔧 CONFIGURATION — REPLACE THESE WITH YOUR ACTUAL VALUES
+// ============================================================
+const SUPABASE_URL = 'https://YOUR_PROJECT.supabase.co';         // From Supabase → Settings → API
+const SUPABASE_ANON_KEY = 'YOUR_ANON_PUBLIC_KEY';                // From Supabase → Settings → API
+const RAZORPAY_KEY = 'rzp_test_XXXXXXXXXXXXXXXX';                // From Razorpay Dashboard
+const YOUR_WHATSAPP = '919999999999';                             // Your number with country code
+
+// ============================================================
+// SUPABASE INIT
+// ============================================================
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ============================================================
+// STATE
+// ============================================================
+let currentUser = null;
+let hasCourseAccess = false;
+let pendingAction = null; // what to do after login
+
+// ============================================================
+// INIT — check session on load
+// ============================================================
+async function init() {
+    const { data: { session } } = await db.auth.getSession();
+    if (session?.user) {
+        currentUser = session.user;
+        await checkAccess();
+        updateUI();
+    }
+
+    // Listen for auth changes (e.g. after Google redirect)
+    db.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_IN' && session?.user) {
+            currentUser = session.user;
+            await db.from('users').upsert({
+                id: session.user.id,
+                email: session.user.email,
+                name: session.user.user_metadata?.full_name || '',
+                avatar: session.user.user_metadata?.avatar_url || '',
+            }, { onConflict: 'id' });
+            await checkAccess();
+            updateUI();
+            closeModal('loginModal');
+            showToast('Welcome back! 🎉', 'success');
+            if (pendingAction) { pendingAction(); pendingAction = null; }
+        }
+        if (event === 'SIGNED_OUT') {
+            currentUser = null;
+            hasCourseAccess = false;
+            updateUI();
+        }
+    });
+}
+
+async function checkAccess() {
+    if (!currentUser) return;
+    const { data } = await db.from('purchases')
+        .select('id')
+        .eq('user_id', currentUser.id)
+        .eq('product', 'course')
+        .single();
+    hasCourseAccess = !!data;
+    if (hasCourseAccess) unlockAllLectures();
+}
+
+// ============================================================
+// UI UPDATES
+// ============================================================
+function updateUI() {
+    const loggedIn = !!currentUser;
+    const name = currentUser?.user_metadata?.full_name?.split(' ')[0] || '';
+    const avatar = currentUser?.user_metadata?.avatar_url || '';
+
+    // Nav
+    document.getElementById('nav-user').classList.toggle('hidden', !loggedIn);
+    document.getElementById('nav-user').classList.toggle('flex', loggedIn);
+    document.getElementById('nav-login-btn').classList.toggle('hidden', loggedIn);
+    if (loggedIn) {
+        document.getElementById('nav-avatar').src = avatar;
+        document.getElementById('nav-name').textContent = name;
+        document.getElementById('course-avatar').src = avatar;
+        document.getElementById('course-user-info').classList.remove('hidden');
+        document.getElementById('course-user-info').classList.add('flex');
+    }
+
+    // Purchase/unlock box
+    if (hasCourseAccess) {
+        document.getElementById('purchase-box').classList.add('hidden');
+        document.getElementById('unlocked-box').classList.remove('hidden');
+        document.getElementById('unlocked-box').classList.add('flex');
+    }
+
+    lucide.createIcons();
+}
+
+function unlockAllLectures() {
+    for (let i = 2; i <= 8; i++) {
+        const icon = document.getElementById(`icon-${i}`);
+        const badge = document.getElementById(`badge-${i}`);
+        if (icon) { icon.className = 'w-10 h-10 bg-blue-600/20 rounded-lg flex items-center justify-center'; icon.innerHTML = '<i data-lucide="play" class="w-5 h-5 text-blue-400"></i>'; }
+        if (badge) { badge.className = 'text-[10px] bg-blue-600/20 px-2 py-1 rounded text-blue-400 font-bold'; badge.textContent = 'WATCH'; }
+    }
+    lucide.createIcons();
+}
+
+// ============================================================
+// PAGE NAVIGATION
+// ============================================================
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function openLogin() {
+    document.getElementById('loginModal').classList.remove('hidden');
+}
+
+async function handleGoogleSignIn() {
+    const btn = document.getElementById('google-btn');
+    btn.innerHTML = '<div class="spinner"></div>';
+    btn.disabled = true;
+
+    const { error } = await db.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.href }
+    });
+
+    if (error) {
+        showToast('Sign in failed. Try again.', 'error');
+        btn.innerHTML = '<img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" class="w-5 h-5"> Sign in with Google';
+        btn.disabled = false;
+    }
+}
+
+async function handleSignOut() {
+    await db.auth.signOut();
+    showToast('Signed out successfully');
+    showPage('landing-page');
+}
+
+// ============================================================
+// LECTURES
+// ============================================================
+function openLecture(num, title, isFree) {
+    const modal = document.getElementById('lectureModal');
+    document.getElementById('lecture-title').textContent = `Lecture ${num}: ${title}`;
+    const body = document.getElementById('lecture-body');
+    const action = document.getElementById('lecture-action');
+
+    if (isFree) {
+        body.textContent = 'This is a free preview lecture. Click below to watch on YouTube.';
+        action.innerHTML = `<a href="https://youtube.com" target="_blank" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition inline-block">▶ Watch Free Preview</a>`;
+    } else if (hasCourseAccess) {
+        body.textContent = 'You have full access. Click below to watch this lecture.';
+        action.innerHTML = `<a href="https://youtube.com" target="_blank" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition inline-block">▶ Watch Lecture ${num}</a>`;
+    } else {
+        body.textContent = 'This lecture is locked. Unlock the full course for ₹299 one-time.';
+        action.innerHTML = `<button onclick="closeModal('lectureModal'); handleCoursePurchase();" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-700 transition">Pay ₹299 & Unlock All</button>`;
+    }
+
+    modal.classList.remove('hidden');
+    lucide.createIcons();
+}
+
+// ============================================================
+// PAYMENTS (RAZORPAY)
+// ============================================================
+function handleCoursePurchase() {
+    if (!currentUser) {
+        pendingAction = handleCoursePurchase;
+        openLogin();
+        return;
+    }
+    openRazorpay('course', 299);
+}
+
+function handleProductPurchase(product, amount) {
+    if (!currentUser) {
+        pendingAction = () => handleProductPurchase(product, amount);
+        openLogin();
+        return;
+    }
+    openRazorpay(product, amount);
+}
+
+function openRazorpay(product, amount) {
+    const options = {
+        key: RAZORPAY_KEY,
+        amount: amount * 100, // paise
+        currency: 'INR',
+        name: 'Externiq',
+        description: product === 'course' ? 'Art of Getting Internships' : product === 'resume' ? 'Resume Writing Service' : 'Mailing Templates',
+        image: 'https://via.placeholder.com/150x150/000000/2563eb?text=EX',
+        prefill: {
+            email: currentUser.email,
+            name: currentUser.user_metadata?.full_name || '',
+        },
+        theme: { color: '#2563eb' },
+        handler: async function(response) {
+            await savePurchase(product, amount, response.razorpay_payment_id);
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on('payment.failed', () => showToast('Payment failed. Please try again.', 'error'));
+    rzp.open();
+}
+
+async function savePurchase(product, amount, paymentId) {
+    const { error } = await db.from('purchases').insert({
+        user_id: currentUser.id,
+        product: product,
+        amount: amount,
+        payment_id: paymentId,
+        purchased_at: new Date().toISOString()
+    });
+
+    if (!error) {
+        if (product === 'course') {
+            hasCourseAccess = true;
+            unlockAllLectures();
+            updateUI();
+            showToast('🎉 Course Unlocked! Welcome aboard.', 'success');
+        } else {
+            showToast('✅ Purchase successful! Check your email.', 'success');
+        }
+    } else {
+        showToast('Payment done but error saving. Contact support.', 'error');
+    }
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openPurchase() { handleCoursePurchase(); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// Close modals on backdrop click
+document.querySelectorAll('[id$="Modal"]').forEach(modal => {
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(modal.id);
+    });
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type = '') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// START
+// ============================================================
+init();
+</script>
+</body>
+</html>
